@@ -19,6 +19,10 @@
 				"enable_nodejs_perf_hooks_module"
 			]
 		}
+	},
+	"route": {
+		"pattern": "vscode.tanner-mcleod.com/*",
+		"zone_name": "tanner-mcleod.com"
 	}
 	/**
 	 * Smart Placement
