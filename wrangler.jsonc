@@ -6,7 +6,7 @@
     "$schema": "node_modules/wrangler/config-schema.json",
     "name": "vscode-redirect",
     "main": "src/index.ts",
-    "compatibility_date": "2025-11-18",
+    "compatibility_date": "2025-11-13",
     "observability": {
         "enabled": true
     }
