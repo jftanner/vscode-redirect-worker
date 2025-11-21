@@ -11,6 +11,7 @@
 		"enabled": true
 	},
 	"env": {
+		"prod": {},
 		"test": {
 			"compatibility_flags": [
 				"enable_nodejs_tty_module",
