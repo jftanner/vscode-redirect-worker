@@ -1,18 +1,8 @@
-/**
- * Welcome to Cloudflare Workers! This is your first worker.
- *
- * - Run `npm run dev` in your terminal to start a development server
- * - Open a browser tab at http://localhost:8787/ to see your worker in action
- * - Run `npm run deploy` to publish your worker
- *
- * Bind resources to your worker in `wrangler.jsonc`. After adding bindings, a type definition for the
- * `Env` object can be regenerated with `npm run cf-typegen`.
- *
- * Learn more at https://developers.cloudflare.com/workers/
- */
+const TARGET_PATTERN = /^\/(?<host>[a-z0-9@.-]+)(?<path>\/[a-z0-9/.-]+)$/i;
+const HOST_PATTERN = /^(?:[a-z0-9.-]+@)?(?:[a-z0-9-]+)(?:.[a-z0-9-]+)*$/i;
+const PATH_PATTERN = /^(?:\/[a-z0-9. -]+){2,}$/i;
 
-import { base64UrlDecode } from './encoding';
-import { validatePayload } from './payload';
+export const USAGE_MESSAGE = 'Usage: https://vscode.tanner-mcleod.com/<[user@]host>/<path>';
 
 export default {
     async fetch(request, env, ctx): Promise<Response> {
@@ -21,32 +11,19 @@ export default {
 
         // Root with no token => simple help message
         if (pathname === "/" || pathname === "") {
-            return new Response(
-                "Usage: https://vscode.tanner-mcleod.com/<base64url(JSON)>",
-                { status: 400, headers: { "content-type": "text/plain" } }
-            );
+            // TODO: Are the content-headers necessary?
+            return new Response(USAGE_MESSAGE, { status: 400, headers: { "content-type": "text/plain" } });
         }
 
-        // Strip the leading '/'
-        const token = pathname.slice(1);
+        // Parse the target
+        const { host, path } = pathname.match(TARGET_PATTERN)?.groups || {};
+        if (!host || !path) return new Response('Invalid target', { status: 400 });
+        if (!host.match(HOST_PATTERN)) return new Response('Invalid target host', { status: 400 });
+        if (!path.match(PATH_PATTERN)) return new Response('Invalid target path', { status: 400 });
 
-        let targetUrl: string;
-        try {
-            const decoded = base64UrlDecode(token);
-            const payload = JSON.parse(decoded);
-            validatePayload(payload);
-            const { host, path } = payload;
-            targetUrl = [
-                `vscode://vscode-remote/ssh-remote+`,
-                encodeURIComponent(host),
-                path
-            ].join('');
-        }
-        catch (error) {
-            const message = error instanceof Error ? error.message : 'Invalid request';
-            return new Response(message, { status: 400 });
-        }
+        // TODO: Restrict target hosts/users
 
+        const targetUrl = `vscode://vscode-remote/ssh-remote+${host}${path}`;
         return Response.redirect(targetUrl, 302);
     },
 } satisfies ExportedHandler<Env>;
