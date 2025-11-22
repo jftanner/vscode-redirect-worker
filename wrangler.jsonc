@@ -11,7 +11,8 @@
 		"enabled": true
 	},
 	"vars": {
-		"RULESET": "default"
+		"RULESET": "default",
+		"DEBUG_MODE": "true"
 	},
 	"env": {
 		"test": {

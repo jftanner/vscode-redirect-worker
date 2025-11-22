@@ -6,6 +6,6 @@ export class StatusError extends Error {
     }
 
     get exposedMessage(){
-        return this.status < 500 ? this.message : 'Something went wrong';
+        return this.status < 500 ? this.message : 'Internal Server Error';
     }
 }

@@ -22,6 +22,12 @@ export default {
             return Response.redirect(target.vscodeSSH, 302);
         }
         catch (error) {
+            if (env.DEBUG_MODE === 'true') {
+                if (error instanceof StatusError) return new Response(error.message, { status: error.status });
+                if (error instanceof Error) return new Response(error.message, { status: 500 });
+                else return new Response('Unknown error', { status: 500 });
+            }
+
             return error instanceof StatusError
                 ? new Response(error.exposedMessage, { status: error.status })
                 : new Response('Something went wrong', { status: 500 });
