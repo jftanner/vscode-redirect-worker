@@ -82,7 +82,7 @@ function ruleMatches(matcher: Matcher | undefined, value: string): boolean {
             });
         }
         default:
-            console.error(`Unknown matcher type: '${(matcher as any).type}'`);
+            console.log(`Unknown matcher type: '${(matcher as any).type}'`);
             return false;
     }
 }
