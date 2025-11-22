@@ -1,9 +1,9 @@
 import { SELF } from 'cloudflare:test';
-import { describe, it, expect, suite } from 'vitest';
+import { describe, it, expect } from 'vitest';
 
 import { USAGE_MESSAGE } from '../src';
 
-describe('VSCode Redirect', () => {
+describe('fetch', () => {
   const workerUrl = 'https://vscode.tanner-mcleod.com';
   const user = 'me';
   const server = 'example';
@@ -13,9 +13,9 @@ describe('VSCode Redirect', () => {
 
   async function expectRedirectTo(target: string) {
     const requestUrl = `${workerUrl}/${target}`;
-    const response = await SELF.fetch(new Request(requestUrl, { redirect: 'manual' }));;
-    const message = await response.text().catch(() => undefined);
-    expect(response.status, message).toBe(302);
+    const response = await SELF.fetch(new Request(requestUrl, { redirect: 'manual' }));
+    const result = { status: response.status, text: (await response.text()) || response.statusText };
+    expect(result).to.deep.equal({ status: 302, text: 'Found' });
     expect(response.headers.get('location')).toBe(`vscode://vscode-remote/ssh-remote+${target}`);
   }
 
@@ -26,27 +26,20 @@ describe('VSCode Redirect', () => {
     expect(await response.text(), `message for '${target}'`).toBe(expectedMessage);
   }
 
-  it('accepts a server name and path', async () => {
-    await expectRedirectTo(`${server}${path}`);
-  });
-
-  it('accepts a FQDN and path', async () => {
-    await expectRedirectTo(`${fqdn}${path}`);
-  });
-
-  it('accepts a user, server, and path', async () => {
-    await expectRedirectTo(`${user}@${server}${path}`);
-  });
-
-  it('accepts a user, FQDN, and path', async () => {
-    await expectRedirectTo(`${user}@${fqdn}${path}`);
-  });
-
   it('returns usage message if no target is provided', async () => {
     await expectErrorFor('', USAGE_MESSAGE);
   });
 
-  describe('errors on invalid targets', () => {
+  describe('redirects to', () => {
+    it.each([
+      `${server}${path}`,
+      `${fqdn}${path}`,
+      `${user}@${server}${path}`,
+      `${user}@${fqdn}${path}`
+    ])('/%s', async (target) => expectRedirectTo(target));
+  });
+
+  describe('errors on', () => {
     it.each([
       // No path:
       server,
@@ -69,6 +62,7 @@ describe('VSCode Redirect', () => {
     });
   });
 
+  // TODO Test rules
   it.todo('errors if host is not allowed');
   it.todo('errors if path is not allowed');
 });
