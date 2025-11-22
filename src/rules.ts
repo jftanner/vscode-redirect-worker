@@ -82,7 +82,7 @@ function ruleMatches(matcher: Matcher | undefined, value: string): boolean {
 }
 
 export async function loadRuleset(name: string): Promise<IsAllowedFn> {
-    const filepath = `./rules/${name}.rules.ts`;
+    const filepath = `./rules/${name}.rules`;
     const { default: ruleset } = await import(filepath);
     return isAllowed.bind(null, ruleset);
 }
