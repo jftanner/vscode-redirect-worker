@@ -39,11 +39,6 @@ type DenyRule = { type: 'deny'; } & BaseRule;
 export type Rule = Readonly<AllowRule | DenyRule>;
 export type Ruleset = Readonly<Rule[]>;
 
-export function loadRuleset(name: keyof typeof rulesets): IsAllowedFn {
-    const ruleset = rulesets[name];
-    return isAllowed.bind(null, ruleset);
-}
-
 /**
  * Returns the result (allowed or denied) for the first rule in the given
  * ruleset that matches both the provided host and path.
@@ -52,8 +47,8 @@ export function loadRuleset(name: keyof typeof rulesets): IsAllowedFn {
  * 
  * @returns `true` for allow, `false` for deny
  */
-export type IsAllowedFn = (target: Target) => boolean;
-function isAllowed(ruleset: Ruleset, target: Target): boolean {
+export function isAllowed(env: Env, target: Target): boolean {
+    const ruleset: Ruleset = rulesets[env.RULESET];
     const { user, host, path } = target;
     const rule = ruleset.find(rule => {
         if (!ruleMatches(rule.user, user)) return false;
@@ -62,8 +57,7 @@ function isAllowed(ruleset: Ruleset, target: Target): boolean {
         return true;
     });
     const allow = rule?.type === 'allow';
-    // TODO Log quietly during testing
-    // console.log({ target, rule, allow });
+    if (!allow && env.DEBUG_MODE === 'true') console.error({ target, rule, allow });
     return allow;
 }
 

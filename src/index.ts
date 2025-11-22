@@ -1,4 +1,4 @@
-import { loadRuleset } from './rules';
+import { isAllowed } from './rules';
 import { StatusError } from './StatusError';
 import { Target } from './Target';
 
@@ -16,9 +16,8 @@ export default {
 
         try {
             // TODO Refactor everything to use env and ctx
-            const isAllowed = loadRuleset(env.RULESET);
             const target = new Target(pathname);
-            if (!isAllowed(target)) return new Response('Target is not allowed', { status: 403 });
+            if (!isAllowed(env, target)) return new Response('Target is not allowed', { status: 403 });
             return Response.redirect(target.vscodeSSH, 302);
         }
         catch (error) {
