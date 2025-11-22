@@ -16,7 +16,7 @@ export default {
 
         try {
             // TODO Refactor everything to use env and ctx
-            const isAllowed = await loadRuleset(env.RULESET);
+            const isAllowed = loadRuleset(env.RULESET);
             const target = new Target(pathname);
             if (!isAllowed(target)) return new Response('Target is not allowed', { status: 403 });
             return Response.redirect(target.vscodeSSH, 302);

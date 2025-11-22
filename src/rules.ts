@@ -1,4 +1,11 @@
 import type { Target } from './Target';
+import defaultRules from './rules/default.rules';
+import testRules from './rules/test.rules';
+
+const rulesets = {
+    default: defaultRules,
+    test: testRules
+} as const;
 
 // TODO Use branded strings to make this safer.
 type PatternMatcher = {
@@ -31,6 +38,11 @@ type AllowRule = { type: 'allow'; } & BaseRule;
 type DenyRule = { type: 'deny'; } & BaseRule;
 export type Rule = Readonly<AllowRule | DenyRule>;
 export type Ruleset = Readonly<Rule[]>;
+
+export function loadRuleset(name: keyof typeof rulesets): IsAllowedFn {
+    const ruleset = rulesets[name];
+    return isAllowed.bind(null, ruleset);
+}
 
 /**
  * Returns the result (allowed or denied) for the first rule in the given
@@ -79,10 +91,4 @@ function ruleMatches(matcher: Matcher | undefined, value: string): boolean {
             console.error(`Unknown matcher type: '${(matcher as any).type}'`);
             return false;
     }
-}
-
-export async function loadRuleset(name: string): Promise<IsAllowedFn> {
-    const filepath = `./rules/${name}.rules`;
-    const { default: ruleset } = await import(filepath);
-    return isAllowed.bind(null, ruleset);
 }
